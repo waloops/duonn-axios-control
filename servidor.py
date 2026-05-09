@@ -38,8 +38,8 @@ import websockets as ws_lib
 
 app = FastAPI()
 
-MESA_IP = "172.14.52.1"
-MESA_PORT = 8088
+MESA_IP = os.environ.get("MESA_HOST", "172.14.52.1")
+MESA_PORT = int(os.environ.get("MESA_PORT", "8088"))
 MESA_URI = f"ws://{MESA_IP}:{MESA_PORT}/"
 
 
