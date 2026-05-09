@@ -1,19 +1,38 @@
 """Testes unitários do protocolo binário da Duonn Axios 16E."""
 
 import struct
+
 import pytest
 
 from duonn.protocol import (
-    CMD_DEVICE_INFO, CMD_SET_PARAM, CMD_SCENE_NAME,
-    CMD_BULK_PARAMS, CMD_TEXT_CMD,
-    FADER_PARAMS, MUTE_PARAMS, FADER_MAX, FADER_MIN, FADER_UNITY,
-    MASTER_L_FADER_PARAM, MASTER_R_FADER_PARAM,
-    MASTER_L_MUTE_PARAM, MASTER_R_MUTE_PARAM,
-    METER_PARAMS_CH, METER_PARAMS_BUS,
-    crc16_modbus, build_packet, parse_packet,
-    cmd_set_param, cmd_get_param, cmd_get_params,
-    cmd_text, cmd_get_scene_name, cmd_get_device_info,
-    parse_param_response, parse_text_response, parse_scene_response,
+    CMD_BULK_PARAMS,
+    CMD_DEVICE_INFO,
+    CMD_SCENE_NAME,
+    CMD_SET_PARAM,
+    CMD_TEXT_CMD,
+    FADER_MAX,
+    FADER_MIN,
+    FADER_PARAMS,
+    FADER_UNITY,
+    MASTER_L_FADER_PARAM,
+    MASTER_L_MUTE_PARAM,
+    MASTER_R_FADER_PARAM,
+    MASTER_R_MUTE_PARAM,
+    METER_PARAMS_BUS,
+    METER_PARAMS_CH,
+    MUTE_PARAMS,
+    build_packet,
+    cmd_get_device_info,
+    cmd_get_param,
+    cmd_get_params,
+    cmd_get_scene_name,
+    cmd_set_param,
+    cmd_text,
+    crc16_modbus,
+    parse_packet,
+    parse_param_response,
+    parse_scene_response,
+    parse_text_response,
 )
 
 pytestmark = pytest.mark.unit

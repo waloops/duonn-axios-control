@@ -13,14 +13,26 @@ import websockets
 from websockets.asyncio.client import ClientConnection
 
 from duonn.protocol import (
-    CMD_BULK_PARAMS, CMD_DEVICE_INFO, CMD_HEARTBEAT, CMD_SCENE_NAME,
-    CMD_SET_PARAM, CMD_TEXT_CMD,
-    FADER_MAX, FADER_MIN, FADER_PARAMS, METER_PARAMS_BUS, METER_PARAMS_CH,
-    MUTE_PARAMS, MASTER_L_FADER_PARAM, MASTER_L_MUTE_PARAM,
-    MASTER_R_FADER_PARAM, MASTER_R_MUTE_PARAM,
-    build_packet, cmd_get_device_info, cmd_get_param, cmd_get_params,
-    cmd_get_scene_name, cmd_set_param, cmd_text,
-    parse_packet, parse_param_response, parse_scene_response,
+    CMD_BULK_PARAMS,
+    CMD_DEVICE_INFO,
+    CMD_SCENE_NAME,
+    CMD_SET_PARAM,
+    CMD_TEXT_CMD,
+    FADER_MAX,
+    FADER_MIN,
+    FADER_PARAMS,
+    METER_PARAMS_BUS,
+    METER_PARAMS_CH,
+    MUTE_PARAMS,
+    cmd_get_device_info,
+    cmd_get_param,
+    cmd_get_params,
+    cmd_get_scene_name,
+    cmd_set_param,
+    cmd_text,
+    parse_packet,
+    parse_param_response,
+    parse_scene_response,
     parse_text_response,
 )
 
@@ -50,7 +62,7 @@ class DuonnAxios:
         )
         self._running = True
         asyncio.create_task(self._receive_loop())
-        print(f"Conectado!")
+        print("Conectado!")
 
         await self._init_handshake()
 
