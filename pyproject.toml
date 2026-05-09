@@ -1,6 +1,6 @@
 [project]
 name = "duonn-axios-control"
-version = "1.0.0"
+version = "1.1.0"
 description = "Interface de controle remoto para mesa de som Duonn Axios 16E"
 requires-python = ">=3.10"
 
