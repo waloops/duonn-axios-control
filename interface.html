@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duonn Axios 16E - Controle</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --bg-channel: #16213e;
+    --bg-header: #0f3460;
+    --accent: #e94560;
+    --accent-green: #0cca4a;
+    --accent-yellow: #f0c040;
+    --text: #eee;
+    --text-dim: #888;
+    --meter-bg: #0a0a15;
+    --fader-track: #333;
+    --fader-thumb: #e94560;
+    --mute-on: #e94560;
+    --mute-off: #2a2a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  .header {
+    background: var(--bg-header);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .header-info {
+    display: flex;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .header-info .value { color: var(--text); font-weight: 500; }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-dot.on { background: var(--accent-green); }
+  .status-dot.off { background: var(--accent); }
+
+  .mixer {
+    display: flex;
+    gap: 2px;
+    padding: 16px;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+
+  .channel-strip {
+    background: var(--bg-channel);
+    border-radius: 6px;
+    padding: 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 56px;
+    width: 64px;
+  }
+
+  .channel-strip.master {
+    background: #1e1440;
+    min-width: 64px;
+    width: 72px;
+    border: 1px solid #3a2a6a;
+  }
+
+  .ch-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .ch-label.master-label { color: var(--accent); }
+
+  .meter-container {
+    width: 20px;
+    height: 120px;
+    background: var(--meter-bg);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    border-radius: 2px;
+    transition: height 80ms linear;
+    background: linear-gradient(to top, var(--accent-green) 0%, var(--accent-green) 60%, var(--accent-yellow) 80%, var(--accent) 100%);
+  }
+
+  .meter-value {
+    font-size: 9px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    min-height: 14px;
+  }
+
+  .fader-container {
+    height: 280px;
+    width: 40px;
+    position: relative;
+  }
+
+  input[type="range"].fader {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 260px;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  input[type="range"].fader::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: var(--fader-track);
+    border-radius: 2px;
+  }
+
+  input[type="range"].fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 32px;
+    background: var(--fader-thumb);
+    border-radius: 3px;
+    margin-top: -14px;
+    cursor: grab;
+  }
+
+  input[type="range"].fader::-moz-range-track {
+    width: 100%;
+    height: 4px;
+    background: var(--fader-track);
+    border-radius: 2px;
+  }
+
+  input[type="range"].fader::-moz-range-thumb {
+    width: 14px;
+    height: 32px;
+    background: var(--fader-thumb);
+    border: none;
+    border-radius: 3px;
+    cursor: grab;
+  }
+
+  .fader-db {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    min-height: 14px;
+  }
+
+  .mute-btn {
+    width: 48px;
+    height: 26px;
+    border: none;
+    border-radius: 4px;
+    background: var(--mute-off);
+    color: var(--text-dim);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 150ms;
+  }
+
+  .mute-btn.active {
+    background: var(--mute-on);
+    color: white;
+  }
+
+  .mute-btn:hover { opacity: 0.85; }
+
+  .ch-number {
+    font-size: 13px;
+    font-weight: 700;
+    background: #2a2a4a;
+    width: 32px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .master .ch-number {
+    background: #3a2a6a;
+    color: var(--accent);
+  }
+
+  .divider-strip {
+    width: 2px;
+    background: #2a2a4a;
+    margin: 0 4px;
+    border-radius: 1px;
+    align-self: stretch;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DUONN AXIOS 16E</h1>
+  <div class="header-info">
+    <span><span class="status-dot" id="statusDot"></span><span id="statusText">Conectando...</span></span>
+    <span>Device: <span class="value" id="deviceName">---</span></span>
+    <span>FW: <span class="value" id="fwVersion">---</span></span>
+  </div>
+</div>
+
+<div class="mixer" id="mixer"></div>
+
+<div class="footer">
+  Interface customizada via engenharia reversa do protocolo | Python + FastAPI + WebSocket
+</div>
+
+<script>
+const CHANNELS = [
+  {id: 1, label: 'CH', faderParam: '0x004C', muteParam: '0x004A', meterParam: '0x0002'},
+  {id: 2, label: 'CH', faderParam: '0x008A', muteParam: '0x0088', meterParam: '0x0003'},
+  {id: 3, label: 'CH', faderParam: '0x00C8', muteParam: '0x00C6', meterParam: '0x0004'},
+  {id: 4, label: 'CH', faderParam: '0x0106', muteParam: '0x0104', meterParam: '0x0005'},
+  {id: 5, label: 'CH', faderParam: '0x0144', muteParam: '0x0142', meterParam: '0x0006'},
+  {id: 6, label: 'CH', faderParam: '0x0182', muteParam: '0x0180', meterParam: '0x0007'},
+  {id: 7, label: 'CH', faderParam: '0x01C0', muteParam: '0x01BE', meterParam: '0x0008'},
+  {id: 8, label: 'CH', faderParam: '0x01FE', muteParam: '0x01FC', meterParam: '0x0009'},
+  {id: 9, label: 'CH', faderParam: '0x023C', muteParam: '0x023A', meterParam: '0x000E'},
+  {id: 10, label: 'CH', faderParam: '0x027A', muteParam: '0x0278', meterParam: '0x000A'},
+  {id: 11, label: 'CH', faderParam: '0x02B8', muteParam: '0x02B6', meterParam: '0x000B'},
+  {id: 12, label: 'CH', faderParam: '0x02F6', muteParam: '0x02F4', meterParam: '0x000C'},
+  {id: 13, label: 'CH', faderParam: '0x0334', muteParam: '0x0332', meterParam: '0x000D'},
+  {id: 14, label: 'CH', faderParam: '0x0372', muteParam: '0x0370', meterParam: '0x000F'},
+  {id: 15, label: 'CH', faderParam: '0x03B0', muteParam: '0x03AE', meterParam: '0x0010'},
+  {id: 16, label: 'CH', faderParam: '0x03EE', muteParam: '0x03EC', meterParam: '0x0011'},
+];
+
+const MASTER_L = {id: 'ML', label: 'MSTR L', faderParam: '0x09F4', muteParam: '0x09F6', meterParam: '0x002E', isMaster: true};
+const MASTER_R = {id: 'MR', label: 'MSTR R', faderParam: '0x0A61', muteParam: '0x0A63', meterParam: '0x002F', isMaster: true};
+let masterLinked = true;
+
+const state = {
+  faders: {},
+  mutes: {},
+  meters: {},
+};
+
+let ws;
+let reconnectTimer;
+
+const FADER_SLIDER_MAX = 1000;
+const FADER_VALUE_MAX = 1300;
+const FADER_EXPONENT = 1/3;
+
+function valueToDB(val) {
+  if (val <= 0) return '-inf';
+  const db = (val - 1200) / 10;
+  if (db >= 0) return '+' + db.toFixed(1);
+  return db.toFixed(1);
+}
+
+function sliderToValue(pos) {
+  return Math.round(FADER_VALUE_MAX * Math.pow(pos / FADER_SLIDER_MAX, FADER_EXPONENT));
+}
+
+function valueToSlider(val) {
+  if (val <= 0) return 0;
+  return Math.round(FADER_SLIDER_MAX * Math.pow(val / FADER_VALUE_MAX, 1 / FADER_EXPONENT));
+}
+
+function meterToPercent(val) {
+  if (val <= 0xB5B5) return 0;
+  const raw = (val - 0xB5B5) / 3000;
+  if (raw >= 1) return 100;
+  return Math.min(100, Math.pow(raw, 0.25) * 100);
+}
+
+function buildChannelStrip(ch) {
+  const isMaster = ch.isMaster;
+  const strip = document.createElement('div');
+  strip.className = 'channel-strip' + (isMaster ? ' master' : '');
+  strip.id = `strip-${ch.id}`;
+
+  strip.innerHTML = `
+    <div class="ch-label ${isMaster ? 'master-label' : ''}">${ch.label}</div>
+    <div class="ch-number">${ch.id}</div>
+    <div class="meter-container">
+      <div class="meter-fill" id="meter-${ch.id}" style="height:0%"></div>
+    </div>
+    <div class="meter-value" id="meter-val-${ch.id}">---</div>
+    <div class="fader-container">
+      <input type="range" class="fader" min="0" max="1000" value="0"
+             id="fader-${ch.id}"
+             oninput="onFaderChange(${typeof ch.id === 'number' ? ch.id : "'"+ch.id+"'"}, this.value)">
+    </div>
+    <div class="fader-db" id="fader-db-${ch.id}">-inf</div>
+    <button class="mute-btn" id="mute-${ch.id}"
+            onclick="onMuteClick(${typeof ch.id === 'number' ? ch.id : "'"+ch.id+"'"})">MUTE</button>
+  `;
+  return strip;
+}
+
+function buildLinkButton() {
+  const btn = document.createElement('button');
+  btn.id = 'link-btn';
+  btn.className = 'mute-btn active';
+  btn.style.width = '36px';
+  btn.style.alignSelf = 'center';
+  btn.textContent = 'LINK';
+  btn.onclick = () => {
+    masterLinked = !masterLinked;
+    btn.classList.toggle('active', masterLinked);
+  };
+  return btn;
+}
+
+function buildMixer() {
+  const mixer = document.getElementById('mixer');
+  CHANNELS.forEach(ch => mixer.appendChild(buildChannelStrip(ch)));
+
+  const divider = document.createElement('div');
+  divider.className = 'divider-strip';
+  mixer.appendChild(divider);
+
+  mixer.appendChild(buildChannelStrip(MASTER_L));
+  const linkDiv = document.createElement('div');
+  linkDiv.style.display = 'flex';
+  linkDiv.style.flexDirection = 'column';
+  linkDiv.style.justifyContent = 'center';
+  linkDiv.style.padding = '4px 0';
+  linkDiv.appendChild(buildLinkButton());
+  mixer.appendChild(linkDiv);
+  mixer.appendChild(buildChannelStrip(MASTER_R));
+}
+
+function findChannel(chId) {
+  if (chId === 'ML') return MASTER_L;
+  if (chId === 'MR') return MASTER_R;
+  return CHANNELS.find(c => c.id === chId);
+}
+
+function isMaster(chId) {
+  return chId === 'ML' || chId === 'MR';
+}
+
+function onFaderChange(chId, sliderPos) {
+  sliderPos = parseInt(sliderPos);
+  const value = sliderToValue(sliderPos);
+  const ch = findChannel(chId);
+  if (!ch) return;
+
+  state.faders[ch.faderParam] = value;
+  document.getElementById(`fader-db-${chId}`).textContent = valueToDB(value) + ' dB';
+
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({
+      action: 'set_fader',
+      channel: isMaster(chId) ? parseInt(ch.faderParam, 16) : chId,
+      value: value,
+    }));
+  }
+
+  if (masterLinked && isMaster(chId)) {
+    const other = chId === 'ML' ? MASTER_R : MASTER_L;
+    const otherId = chId === 'ML' ? 'MR' : 'ML';
+    state.faders[other.faderParam] = value;
+    const otherSlider = document.getElementById(`fader-${otherId}`);
+    const otherDb = document.getElementById(`fader-db-${otherId}`);
+    if (otherSlider) otherSlider.value = sliderPos;
+    if (otherDb) otherDb.textContent = valueToDB(value) + ' dB';
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({
+        action: 'set_fader',
+        channel: parseInt(other.faderParam, 16),
+        value: value,
+      }));
+    }
+  }
+}
+
+function onMuteClick(chId) {
+  const ch = findChannel(chId);
+  if (!ch || !ch.muteParam) return;
+
+  const btn = document.getElementById(`mute-${chId}`);
+  const isActive = btn.classList.toggle('active');
+  state.mutes[ch.muteParam] = isActive ? 1 : 0;
+
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({
+      action: 'set_mute',
+      channel: isMaster(chId) ? parseInt(ch.muteParam, 16) : chId,
+      state: isActive,
+    }));
+  }
+
+  if (masterLinked && isMaster(chId)) {
+    const other = chId === 'ML' ? MASTER_R : MASTER_L;
+    const otherId = chId === 'ML' ? 'MR' : 'ML';
+    const otherBtn = document.getElementById(`mute-${otherId}`);
+    if (otherBtn) {
+      otherBtn.classList.toggle('active', isActive);
+    }
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({
+        action: 'set_mute',
+        channel: parseInt(other.muteParam, 16),
+        state: isActive,
+      }));
+    }
+  }
+}
+
+function updateMeter(chId, value) {
+  const pct = meterToPercent(value);
+  const fill = document.getElementById(`meter-${chId}`);
+  const label = document.getElementById(`meter-val-${chId}`);
+  if (fill) fill.style.height = pct + '%';
+  if (label) label.textContent = pct > 0 ? pct.toFixed(0) + '%' : '';
+}
+
+const ALL_CHANNELS = [...CHANNELS, MASTER_L, MASTER_R];
+
+function updateFader(paramHex, value) {
+  const ch = ALL_CHANNELS.find(c => c.faderParam === paramHex);
+  if (!ch) return;
+  const slider = document.getElementById(`fader-${ch.id}`);
+  const dbLabel = document.getElementById(`fader-db-${ch.id}`);
+  if (slider && !slider.matches(':active')) {
+    slider.value = valueToSlider(value);
+  }
+  if (dbLabel) dbLabel.textContent = valueToDB(value) + ' dB';
+}
+
+function updateMute(paramHex, value) {
+  const ch = ALL_CHANNELS.find(c => c.muteParam === paramHex);
+  if (!ch) return;
+  const btn = document.getElementById(`mute-${ch.id}`);
+  if (btn) {
+    if (value === 0) btn.classList.add('active');
+    else btn.classList.remove('active');
+  }
+}
+
+function connectWS() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+
+  ws.onopen = () => {
+    document.getElementById('statusDot').className = 'status-dot on';
+    document.getElementById('statusText').textContent = 'Conectado';
+  };
+
+  ws.onclose = () => {
+    document.getElementById('statusDot').className = 'status-dot off';
+    document.getElementById('statusText').textContent = 'Desconectado';
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connectWS, 3000);
+  };
+
+  ws.onmessage = (evt) => {
+    const msg = JSON.parse(evt.data);
+
+    if (msg.type === 'info') {
+      document.getElementById('deviceName').textContent = msg.device_name || '---';
+      document.getElementById('fwVersion').textContent = msg.fw_version || '---';
+    }
+
+    if (msg.type === 'meters') {
+      for (const ch of ALL_CHANNELS) {
+        if (msg.data[ch.meterParam] !== undefined) {
+          updateMeter(ch.id, msg.data[ch.meterParam]);
+        }
+      }
+    }
+
+    if (msg.type === 'params') {
+      const faderParams = new Set(ALL_CHANNELS.map(c => c.faderParam));
+      const muteParams = new Set(ALL_CHANNELS.filter(c => c.muteParam).map(c => c.muteParam));
+      for (const [param, value] of Object.entries(msg.data)) {
+        if (faderParams.has(param)) updateFader(param, value);
+        if (muteParams.has(param)) updateMute(param, value);
+      }
+    }
+
+    if (msg.type === 'param_change') {
+      updateFader(msg.param, msg.value);
+      updateMute(msg.param, msg.value);
+    }
+  };
+}
+
+buildMixer();
+connectWS();
+</script>
+</body>
+</html>

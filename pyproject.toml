@@ -1,0 +1,30 @@
+[project]
+name = "duonn-axios-control"
+version = "1.0.0"
+description = "Interface de controle remoto para mesa de som Duonn Axios 16E"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = [
+    "unit: testes unitarios (logica pura, sem I/O)",
+    "integration: testes de integracao (servidor + simulador)",
+    "system: testes de sistema (fluxo ponta-a-ponta)",
+]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["duonn", "servidor"]
+omit = ["tests/*", "captura_mesa/*", "0*", "analise_*", "validar_*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 60
