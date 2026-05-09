@@ -13,28 +13,40 @@ Como usar:
 
 import asyncio
 import json
+import os
 import struct
 import sys
-import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import websockets as ws_lib
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 
 from duonn.protocol import (
-    CMD_BULK_PARAMS, CMD_SET_PARAM, CMD_TEXT_CMD, CMD_SCENE_NAME,
-    CMD_DEVICE_INFO, CMD_HEARTBEAT,
-    FADER_PARAMS, MUTE_PARAMS, METER_PARAMS_CH, METER_PARAMS_BUS,
-    MASTER_L_FADER_PARAM, MASTER_L_MUTE_PARAM,
-    MASTER_R_FADER_PARAM, MASTER_R_MUTE_PARAM, FADER_MAX,
-    build_packet, cmd_set_param, cmd_get_params, cmd_text,
-    cmd_get_scene_name, cmd_get_device_info,
-    parse_packet, parse_param_response, parse_text_response,
-    parse_scene_response, crc16_modbus,
+    CMD_BULK_PARAMS,
+    CMD_SCENE_NAME,
+    CMD_SET_PARAM,
+    CMD_TEXT_CMD,
+    FADER_MAX,
+    FADER_PARAMS,
+    MASTER_L_FADER_PARAM,
+    MASTER_L_MUTE_PARAM,
+    MASTER_R_FADER_PARAM,
+    MASTER_R_MUTE_PARAM,
+    METER_PARAMS_BUS,
+    METER_PARAMS_CH,
+    MUTE_PARAMS,
+    cmd_get_device_info,
+    cmd_get_params,
+    cmd_get_scene_name,
+    cmd_set_param,
+    cmd_text,
+    parse_packet,
+    parse_param_response,
+    parse_scene_response,
+    parse_text_response,
 )
-
-import websockets as ws_lib
 
 app = FastAPI()
 

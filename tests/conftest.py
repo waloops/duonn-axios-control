@@ -1,6 +1,7 @@
 """Fixtures compartilhadas para todos os testes."""
 
 import asyncio
+
 import pytest
 import websockets
 

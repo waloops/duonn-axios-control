@@ -1,17 +1,27 @@
 """Testes unitários do simulador da mesa."""
 
 import struct
+
 import pytest
 
 from duonn.protocol import (
-    CMD_DEVICE_INFO, CMD_SET_PARAM, CMD_SCENE_NAME,
-    CMD_BULK_PARAMS, CMD_TEXT_CMD, CMD_HEARTBEAT,
-    FADER_PARAMS, MUTE_PARAMS, FADER_UNITY,
-    MASTER_L_FADER_PARAM, MASTER_R_FADER_PARAM,
-    METER_PARAMS_CH, METER_PARAMS_BUS,
-    build_packet, parse_packet, parse_param_response,
+    CMD_BULK_PARAMS,
+    CMD_DEVICE_INFO,
+    CMD_HEARTBEAT,
+    CMD_SCENE_NAME,
+    CMD_SET_PARAM,
+    CMD_TEXT_CMD,
+    FADER_PARAMS,
+    FADER_UNITY,
+    MASTER_L_FADER_PARAM,
+    MASTER_R_FADER_PARAM,
+    METER_PARAMS_BUS,
+    METER_PARAMS_CH,
+    MUTE_PARAMS,
+    build_packet,
+    parse_packet,
+    parse_param_response,
 )
-from duonn.simulator import MesaSimulator
 
 pytestmark = pytest.mark.unit
 

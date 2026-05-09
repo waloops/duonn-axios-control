@@ -8,22 +8,31 @@ Uso:
     python -m duonn.simulator [--port 8088] [--host 0.0.0.0]
 """
 
+import argparse
 import asyncio
 import random
 import struct
-import argparse
 
 import websockets
 
 from duonn.protocol import (
-    CMD_DEVICE_INFO, CMD_SET_PARAM, CMD_SCENE_NAME,
-    CMD_BULK_PARAMS, CMD_TEXT_CMD, CMD_HEARTBEAT,
-    FADER_PARAMS, MUTE_PARAMS,
-    MASTER_L_FADER_PARAM, MASTER_L_MUTE_PARAM,
-    MASTER_R_FADER_PARAM, MASTER_R_MUTE_PARAM,
-    METER_PARAMS_CH, METER_PARAMS_BUS,
+    CMD_BULK_PARAMS,
+    CMD_DEVICE_INFO,
+    CMD_HEARTBEAT,
+    CMD_SCENE_NAME,
+    CMD_SET_PARAM,
+    CMD_TEXT_CMD,
+    FADER_PARAMS,
     FADER_UNITY,
-    build_packet, crc16_modbus, parse_packet,
+    MASTER_L_FADER_PARAM,
+    MASTER_L_MUTE_PARAM,
+    MASTER_R_FADER_PARAM,
+    MASTER_R_MUTE_PARAM,
+    METER_PARAMS_BUS,
+    METER_PARAMS_CH,
+    MUTE_PARAMS,
+    build_packet,
+    parse_packet,
 )
 
 DEVICE_NAME = "AXIOS16E-SIM"
@@ -120,7 +129,6 @@ class MesaSimulator:
         return responses
 
     def _simulated_meter(self, pid: int) -> int:
-        base = self.params.get(pid, 0)
         variation = random.randint(-200, 200)
         level = max(0, min(0xFFFF, 0xB000 + variation))
 
@@ -175,7 +183,7 @@ class MesaSimulator:
         self._heartbeat_task = asyncio.create_task(self._heartbeat_loop())
         print(f"[SIM] Simulador Duonn Axios 16E rodando em ws://{host}:{port}/")
         print(f"[SIM] Device: {DEVICE_NAME} | FW: {FW_VERSION}")
-        print(f"[SIM] 16 canais + Master L/R inicializados")
+        print("[SIM] 16 canais + Master L/R inicializados")
         async with websockets.serve(self.handle_connection, host, port):
             await asyncio.Future()
 

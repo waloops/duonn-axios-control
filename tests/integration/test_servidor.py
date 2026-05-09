@@ -1,7 +1,6 @@
 """Testes de integração do servidor FastAPI com o simulador."""
 
 import asyncio
-import json
 import os
 import struct
 
@@ -10,10 +9,14 @@ import websockets
 from httpx import ASGITransport, AsyncClient
 
 from duonn.protocol import (
-    FADER_PARAMS, MUTE_PARAMS, FADER_UNITY,
-    MASTER_L_FADER_PARAM, MASTER_R_FADER_PARAM,
-    build_packet, CMD_BULK_PARAMS, CMD_SET_PARAM,
-    parse_packet, parse_param_response,
+    CMD_BULK_PARAMS,
+    CMD_SET_PARAM,
+    FADER_PARAMS,
+    FADER_UNITY,
+    MUTE_PARAMS,
+    build_packet,
+    parse_packet,
+    parse_param_response,
 )
 from duonn.simulator import MesaSimulator
 
@@ -39,6 +42,7 @@ async def app_with_sim(mesa_sim):
     os.environ["MESA_PORT"] = "28088"
 
     import importlib
+
     import servidor as srv_module
     importlib.reload(srv_module)
 

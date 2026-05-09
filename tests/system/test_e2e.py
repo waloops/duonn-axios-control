@@ -6,16 +6,15 @@ Simula o mesmo caminho que o servidor faria ao receber comandos do browser.
 """
 
 import asyncio
-import struct
 
 import pytest
 import websockets
 
 from duonn.axios import DuonnAxios
 from duonn.protocol import (
-    FADER_PARAMS, MUTE_PARAMS, FADER_UNITY,
-    MASTER_L_FADER_PARAM, MASTER_R_FADER_PARAM,
+    FADER_PARAMS,
     METER_PARAMS_CH,
+    MUTE_PARAMS,
 )
 from duonn.simulator import MesaSimulator
 
@@ -71,7 +70,7 @@ class TestFluxoCompleto:
         sim, client = e2e_env
         initial = client._param_values.get(MUTE_PARAMS[1], 1)
 
-        val = await client.get_param(MUTE_PARAMS[1])
+        await client.get_param(MUTE_PARAMS[1])
         await asyncio.sleep(0.2)
 
         await client.toggle_mute(1)
